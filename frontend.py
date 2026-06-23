@@ -49,10 +49,4 @@ if st.button("Ask Agent!"):
         except Exception as e:
             st.error(f"Error: {str(e)}")
 
-        if response.status_code == 200:
-            response_data = response.json()
-            if "error" in response_data:
-                st.error(response_data["error"])
-            else:
-                st.subheader("Agent Response")
-                st.write(response_data)
+    
