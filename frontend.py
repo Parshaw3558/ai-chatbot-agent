@@ -3,6 +3,7 @@
 # load_dotenv()
 
 from ai_agent import get_response_from_ai_agent
+
 #Step1: Setup UI with streamlit (model provider, model, system prompt, web_search, query)
 import streamlit as st
 
@@ -30,41 +31,28 @@ user_query=st.text_area("Enter your query: ", height=150, placeholder="Ask Anyth
 
 if st.button("Ask Agent!"):
     if user_query.strip():
-        #Step2: Connect with backend via URL
-        import requests
-
-        payload={
-            "model_name": selected_model,
-            "model_provider": provider,
-            "system_prompt": system_prompt,
-            "messages": [user_query],
-            "allow_search": allow_web_search
-        }
 
         try:
-            response = requests.post(API_URL, json=payload)
+            with st.spinner("Thinking..."):
 
-            st.write("Status Code:", response.status_code)
+                response = get_response_from_ai_agent(
+                    llm_id=selected_model,
+                    query=user_query,
+                    allow_search=allow_web_search,
+                    system_prompt=system_prompt,
+                    provider=provider
+                )
 
-            if response.status_code == 200:
-                response_data = response.json()
-
-                st.write(response_data)
-
-                if "error" in response_data:
-                    st.error(response_data["error"])
-                else:
-                    st.subheader("Agent Response")
-                    st.write(response_data)
+                st.subheader("Agent Response")
+                st.write(response)
 
         except Exception as e:
-            st.error(f"Connection Error: {e}")
+            st.error(f"Error: {str(e)}")
 
         if response.status_code == 200:
             response_data = response.json()
             if "error" in response_data:
                 st.error(response_data["error"])
             else:
-                st.subheader("Agent Response")
                 st.subheader("Agent Response")
                 st.write(response_data)
